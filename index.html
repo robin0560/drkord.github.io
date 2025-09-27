@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DARKNET ORDERS</title>
+  <style>
+    :root{
+      --bg:#0b0b0e;
+      --card:#0f1720;
+      --muted:#9aa0a6;
+      --neon:#00f0ff;
+      --accent-cyan:#9fe9ff;
+      --accent-pink:#ffb7d0;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --white: #f8fafc;
+      --small-radius:10px;
+      --radius:14px;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#060608 0%, #0b0b0e 100%);color:var(--white)}
+    .app{
+      min-height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:24px;
+      box-sizing:border-box;
+    }
+
+    /* Top bar */
+    .topbar{
+      width:100%;
+      max-width:980px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:36px;
+      gap:12px;
+    }
+    .balance{
+      background:var(--glass);
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:700;
+      letter-spacing:0.5px;
+      color:var(--accent-cyan);
+      min-width:170px;
+      text-align:left;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      font-size:16px;
+    }
+    .center-logo{
+      text-align:center;
+      flex:1;
+    }
+    .neon-logo{
+      font-weight:800;
+      font-size:28px;
+      letter-spacing:6px;
+      color:var(--neon);
+      text-shadow:
+        0 0 6px rgba(0,240,255,0.35),
+        0 0 18px rgba(0,240,255,0.12),
+        0 6px 18px rgba(0,0,0,0.6);
+    }
+    .convert-btn{
+      background:#d9dbe0;
+      color:#222;
+      padding:10px 14px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      font-weight:600;
+    }
+    .convert-btn:active{transform:translateY(1px)}
+
+    /* Main card */
+    .main-card{
+      width:100%;
+      max-width:980px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      padding:28px;
+      box-sizing:border-box;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+      box-shadow: 0 8px 34px rgba(0,0,0,0.7);
+    }
+    .task-desc{
+      width:100%;
+      background:var(--card);
+      border-radius:12px;
+      padding:18px;
+      box-sizing:border-box;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:var(--white);
+      font-size:16px;
+      line-height:1.4;
+      user-select:none;
+    }
+    .task-amount{
+      font-weight:800;
+      font-size:20px;
+      color:var(--accent-cyan);
+    }
+    .controls{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .btn{
+      padding:12px 20px;
+      border-radius:12px;
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+      min-width:120px;
+    }
+    .btn-accept{
+      background:linear-gradient(180deg, #bff1ff, #9fe6ff);
+      color:#042;
+    }
+    .btn-next{
+      background:linear-gradient(180deg, #ffd9e8, #ffb7d0);
+      color:#3b0a1a;
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.6);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:40;
+    }
+    .modal{
+      width:100%;
+      max-width:520px;
+      background:linear-gradient(180deg, #0f1113, #0b0b0d);
+      border-radius:12px;
+      padding:18px;
+      box-sizing:border-box;
+      color:var(--white);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+      position:relative;
+    }
+    .modal .close-x{
+      position:absolute;
+      top:10px;
+      right:10px;
+      background:transparent;
+      color:var(--muted);
+      border:none;
+      font-weight:800;
+      font-size:16px;
+      cursor:pointer;
+    }
+    .modal h3{margin:6px 0 12px 0;font-size:18px}
+    .modal label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .modal input[type="text"], .modal input[type="tel"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,0.06);
+      background:var(--glass-2);
+      color:var(--white);
+      box-sizing:border-box;
+      outline:none;
+      font-size:15px;
+      margin-bottom:12px;
+    }
+    .modal .confirm-btn{
+      display:inline-block;
+      padding:10px 16px;
+      border-radius:10px;
+      background:linear-gradient(180deg,#7ef0b6,#4ed98f);
+      color:#06210f;
+      font-weight:800;
+      border:none;
+      cursor:pointer;
+    }
+    .modal .info-small{font-size:13px;color:var(--muted);margin-top:8px}
+
+    .footnote{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:13px;
+      text-align:center;
+    }
+
+    /* Responsive */
+    @media (max-width:640px){
+      .topbar{flex-direction:column;align-items:center;gap:8px}
+      .balance{min-width:unset}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar" role="banner">
+      <div class="balance" id="balance">Заработано: 0.000000 BTC</div>
+
+      <div class="center-logo" aria-hidden="true">
+        <div class="neon-logo">DARKNET</div>
+      </div>
+
+      <button class="convert-btn" id="openConvert">Конвертация</button>
+    </div>
+
+    <div class="main-card" role="main" aria-live="polite">
+      <div class="task-desc" id="taskDesc" tabindex="0">
+        <!-- Описание задания (неизменяемая строка) -->
+      </div>
+
+      <div class="task-amount" id="taskAmount">0.000000 BTC</div>
+
+      <div class="controls">
+        <button class="btn btn-accept" id="acceptBtn">Принять</button>
+        <button class="btn btn-next" id="nextBtn">Следующий</button>
+      </div>
+
+      <div class="footnote">
+        <em>Выполняйте заказы используя реальные данные.</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модаль: принять задание -->
+  <template id="modalAcceptTemplate">
+    <div class="modal-backdrop" id="acceptBackdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Окно результата заказа">
+        <button class="close-x" id="closeAccept">✕</button>
+        <h3>Результат выполнения заказа</h3>
+        <label for="resultInput">Опиши результат (текст):</label>
+        <input type="text" id="resultInput" placeholder="Введите результат">
+        <button class="confirm-btn" id="confirmResult">Подтвердить</button>
+        <div class="info-small">Подтвердите результат и сумма заказа будет зачислена к вашему балансу.</div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Модаль: конвертация -->
+  <template id="modalConvertTemplate">
+    <div class="modal-backdrop" id="convertBackdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Окно конвертации">
+        <button class="close-x" id="closeConvert">✕</button>
+        <h3>Вывод средств</h3>
+        <label for="cardInput">Номер карты VISA/MASTERCARD (формат 1234 1234 1234 1234)</label>
+        <input type="text" id="cardInput" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" />
+        <div style="margin:8px 0;font-weight:800;">
+          Ваша сумма заработка после конвертации: <span id="convertedSum">0</span>
+        </div>
+        <button class="confirm-btn" id="confirmWithdraw">Подтвердить вывод</button>
+        <div class="info-small">Курс конвертации: 1 BTC = 109 558 USD.</div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    // ====== Config & tasks (строки задач — как в запросе; НЕ содержат инструкций) ======
+    const TASKS = [
+      "Вычислить пинкод любой карты",
+      "Взломать виртуальную карту любого типа и перечислить вычисленную сумму на любую карту",
+      "Инфецировать мобильное устройство по любому номеру телефона",
+      "Взломать любой номер телефона и перекачать фин.информацию на любую карту",
+      "Взломать любой сайт, скачать всю информацию и продать их используя любую карту"
+    ];
+
+    // Начальный баланс (BTC)
+    let balanceBTC = 0.0;
+
+    // Текущая сумма задания
+    let currentTaskAmount = 0.0;
+
+    // Элемент UI
+    const balanceEl = document.getElementById('balance');
+    const taskDescEl = document.getElementById('taskDesc');
+    const taskAmountEl = document.getElementById('taskAmount');
+    const acceptBtn = document.getElementById('acceptBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const openConvertBtn = document.getElementById('openConvert');
+
+    // Форматирование отображения BTC (6 знаков после запятой)
+    function formatBTC(x){
+      // To avoid floating precision issues, use toFixed with Number
+      return Number(x).toFixed(6) + " BTC";
+    }
+
+    function updateBalanceDisplay(){
+      balanceEl.textContent = "Заработано: " + formatBTC(balanceBTC);
+    }
+
+    function updateTaskDisplay(){
+      taskAmountEl.textContent = formatBTC(currentTaskAmount);
+    }
+
+    // Рандомное число в диапазоне [min, max] (включительно min/exclusive max)
+    function randBetween(min, max){
+      const r = Math.random() * (max - min) + min;
+      return Number(r.toFixed(6));
+    }
+
+    // Установить случайное задание + сумму
+    function setRandomTask(){
+      const idx = Math.floor(Math.random() * TASKS.length);
+      taskDescEl.textContent = TASKS[idx];
+      // Сумма между 0.0005 и 0.005 (шаг не фиксируем)
+      currentTaskAmount = randBetween(0.0005, 0.005);
+      updateTaskDisplay();
+    }
+
+    // ===== Modals (создаём из template при открытии) =====
+    function openAcceptModal(){
+      const tpl = document.getElementById('modalAcceptTemplate');
+      const node = tpl.content.cloneNode(true);
+      document.body.appendChild(node);
+      const backdrop = document.getElementById('acceptBackdrop');
+      const closeBtn = document.getElementById('closeAccept');
+      const confirmBtn = document.getElementById('confirmResult');
+      const input = document.getElementById('resultInput');
+
+      function cleanup(){
+        if(backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+      }
+
+      closeBtn.addEventListener('click', cleanup);
+      backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) cleanup(); });
+
+      confirmBtn.addEventListener('click', ()=>{
+        // NOTE: не выполняем никакой сетевой передачи, только локальное добавление суммы
+        // Можно сохранить (локально) только в переменной
+        // Добавляем текущею сумму задания к балансу
+        balanceBTC = Number((balanceBTC + currentTaskAmount).toFixed(6));
+        updateBalanceDisplay();
+        cleanup();
+        // Очистим поле ввода на будущее (нет сохранения)
+      });
+
+      // фокус на инпут
+      input.focus();
+    }
+
+    function openConvertModal(){
+      const tpl = document.getElementById('modalConvertTemplate');
+      const node = tpl.content.cloneNode(true);
+      document.body.appendChild(node);
+      const backdrop = document.getElementById('convertBackdrop');
+      const closeBtn = document.getElementById('closeConvert');
+      const confirmBtn = document.getElementById('confirmWithdraw');
+      const cardInput = document.getElementById('cardInput');
+      const convertedSumEl = document.getElementById('convertedSum');
+
+      function cleanup(){
+        if(backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+      }
+
+      // Show converted sum (balance * 109558)
+      function updateConverted(){
+        // Use Big multiplication (as number) — for demo only
+        const converted = Number((balanceBTC * 109558).toFixed(2));
+        convertedSumEl.textContent = converted.toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}) + " USD";
+      }
+
+      updateConverted();
+
+      // Маскирование ввода: автоматически вставляем пробелы через каждые 4 цифры
+      cardInput.addEventListener('input', (e)=>{
+        let v = cardInput.value.replace(/\D/g,'').slice(0,16);
+        const parts = v.match(/.{1,4}/g);
+        cardInput.value = parts ? parts.join(' ') : '';
+      });
+
+      closeBtn.addEventListener('click', cleanup);
+      backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) cleanup(); });
+
+      confirmBtn.addEventListener('click', ()=>{
+        // ВАЖНО: не отправляем номер карты никуда. Только локальная проверка формата:
+        const digits = cardInput.value.replace(/\s/g,'');
+        if(digits.length !== 16 || !/^\d{16}$/.test(digits)){
+          alert("Введите, корректный 16-значный номер карты в формате 1234 1234 1234 1234.");
+          return;
+        }
+        // Для безопасности — не храним и не отправляем номер. Маскируем при подтверждении.
+        const masked = "**** **** **** " + digits.slice(-4);
+        // Показать сообщение и обнулить баланс (только демонстрационно)
+        alert("Ваш запрос принят!!!\nИз-за многочисленных запросов на вывод средств, ваша заработанная сумма будет зачислена на указанную вами карту " + masked + " в течение 48 часов.");
+        // Обнуляем баланс
+        balanceBTC = 0.0;
+        updateBalanceDisplay();
+        updateConverted();
+        cleanup();
+      });
+    }
+
+    // ===== Event listeners =====
+    acceptBtn.addEventListener('click', ()=>{
+      openAcceptModal();
+    });
+
+    nextBtn.addEventListener('click', ()=>{
+      setRandomTask();
+    });
+
+    openConvertBtn.addEventListener('click', ()=>{
+      openConvertModal();
+    });
+
+    // Инициализация
+    setRandomTask();
+    updateBalanceDisplay();
+
+    // Accessibility: pressing Enter on "taskDesc" does nothing (readonly)
+    taskDescEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') e.preventDefault(); });
+
+    // Примечание: вся логика выполняется локально в браузере. Никаких реальных переводов/взломов не происходит.
+  </script>
+</body>
+</html>
